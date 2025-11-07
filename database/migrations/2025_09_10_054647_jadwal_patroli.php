@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
             $table->date('tanggal');
-            $table->enum('shift', ['pagi', 'sore'])->nullable();
+            $table->enum('shift', ['pagi', 'sore', 'malam'])->nullable();
             $table->timestamps();
         });
     }

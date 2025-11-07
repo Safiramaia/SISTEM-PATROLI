@@ -89,22 +89,38 @@
         <div class="subjudul">Jadwal Patroli Bulan {{ $currentMonth->translatedFormat('F Y') }}</div>
     </header>
 
-  @php
+    @php
+        use Carbon\Carbon;
+
         $startOfMonth = $currentMonth->copy()->startOfMonth();
         $endOfMonth = $currentMonth->copy()->endOfMonth();
         $startDayOfWeek = $startOfMonth->dayOfWeek;
         $totalDays = $currentMonth->daysInMonth;
         $currentDay = 1;
 
-        $warnaPetugas = [
-            1 => '#f97316', // orange terang
-            2 => '#ef4444', // merah
-            3 => '#a855f7', // ungu
-            4 => '#fbbf24', // kuning
-            5 => '#3b82f6', // biru
-            6 => '#22c55e', // hijau
-            7 => '#db2777', // pink magenta
+        // 🎨 Daftar warna acuan (akan berulang otomatis)
+        $daftarWarna = [
+            '#f97316', // oranye
+            '#ef4444', // merah
+            '#a855f7', // ungu
+            '#fbbf24', // kuning
+            '#3b82f6', // biru
+            '#22c55e', // hijau
+            '#db2777', // pink magenta
+            '#14b8a6', // toska
+            '#8b5cf6', // violet
+            '#eab308', // kuning tua
+            '#6366f1', // indigo
+            '#84cc16', // hijau muda
         ];
+
+        // 🧠 Fungsi warna dinamis per user
+        function warnaPetugas($userId, $daftarWarna)
+        {
+            if (!$userId) return '#e5e7eb';
+            $index = ($userId - 1) % count($daftarWarna); // ulang warna jika id besar
+            return $daftarWarna[$index];
+        }
     @endphp
 
     <table class="calendar" role="table" aria-label="Kalender Jadwal Patroli">
@@ -127,7 +143,7 @@
                             $cellDate = null;
                             if (($currentDay == 1 && $i >= $startDayOfWeek) || $currentDay > 1) {
                                 if ($currentDay <= $totalDays) {
-                                    $cellDate = \Carbon\Carbon::createFromDate(
+                                    $cellDate = Carbon::createFromDate(
                                         $currentMonth->year,
                                         $currentMonth->month,
                                         $currentDay,
@@ -143,9 +159,10 @@
                                     $jadwalHariIni = $jadwalPatroli[$cellDate->toDateString()] ?? collect();
                                     $jadwalHariIni = $jadwalHariIni->sortBy('shift');
                                 @endphp
+
                                 @foreach ($jadwalHariIni as $jadwal)
                                     <div class="petugas"
-                                        style="background-color: {{ $warnaPetugas[$jadwal->user_id] ?? '#e5e7eb' }};
+                                        style="background-color: {{ warnaPetugas($jadwal->user_id, $daftarWarna) }};
                                             color: #000;
                                             padding: 4px;
                                             border-radius: 4px;

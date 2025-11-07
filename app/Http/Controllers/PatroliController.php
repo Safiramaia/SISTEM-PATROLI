@@ -56,8 +56,6 @@ class PatroliController extends Controller
             'status' => 'required|in:aman,darurat',
             'keterangan' => 'required|string',
             'foto' => 'required|string',
-            // 'latitude' => 'required|numeric',
-            // 'longitude' => 'required|numeric',
         ];
 
         if ($request->status === 'darurat') {
@@ -77,24 +75,6 @@ class PatroliController extends Controller
             return redirect()->route('petugas-security.dashboard')
                 ->with('error', 'Patroli di lokasi ini sudah dilakukan hari ini.');
         }
-
-        // $lokasi = LokasiPatroli::findOrFail($validated['lokasi_id']);
-
-        // // Hitung jarak menggunakan rumus Haversine (dalam km)
-        // $distance = $this->hitungJarakHaversine(
-        //     $validated['latitude'],
-        //     $validated['longitude'],
-        //     $lokasi->latitude,
-        //     $lokasi->longitude
-        // );
-
-        // $radiusMaks = 0.05; // 50 meter dalam km
-
-        // if ($distance > $radiusMaks) {
-        //     return redirect()
-        //         ->route('petugas-security.dashboard')
-        //         ->with('error', 'Anda berada di luar radius lokasi patroli yang ditentukan (maks 50 meter).');
-        // }
 
         // Simpan foto
         $fotoPath = null;
@@ -127,77 +107,63 @@ class PatroliController extends Controller
         ]);
 
         // Kirim notifikasi hanya jika kategori daruratnya memang butuh dikirim
-        if ($patroli->status === 'darurat' && $patroli->kategoriKejadian && $patroli->kategoriKejadian->kirim_notifikasi) {
-            $this->kirimNotifikasiDarurat($patroli);
-        }
+        // if ($patroli->status === 'darurat' && $patroli->kategoriKejadian && $patroli->kategoriKejadian->kirim_notifikasi) {
+        //     $this->kirimNotifikasiDarurat($patroli);
+        // }
 
         return redirect()->route('petugas-security.dashboard')
             ->with('success', 'Data patroli berhasil disimpan.');
     }
 
-    // private function hitungJarakHaversine($lat1, $lon1, $lat2, $lon2)
+    // private function kirimNotifikasiDarurat(Patroli $patroli)
     // {
-    //     $earthRadius = 6371; // km
-    //     $dLat = deg2rad($lat2 - $lat1);
-    //     $dLon = deg2rad($lon2 - $lon1);
+    //     $admin = User::where('role', 'admin')->first();
 
-    //     $a = sin($dLat / 2) * sin($dLat / 2) +
-    //         cos(deg2rad($lat1)) * cos(deg2rad($lat2)) *
-    //         sin($dLon / 2) * sin($dLon / 2);
-    //     $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
+    //     if (!$admin || !$admin->no_telepon) {
+    //         return;
+    //     }
 
-    //     return $earthRadius * $c; // km
+    //     //Mengubah nomor telepon
+    //     $number = preg_replace('/[^0-9]/', '', $admin->no_telepon);
+    //     $number = preg_replace('/^08/', '628', $number);
+
+    //     // Pesan teks
+    //     $message = "*LAPORAN DARURAT!*\n\n"
+    //         . "Petugas : " . ($patroli->user->nama ?? 'Petugas') . "\n"
+    //         . "Lokasi : " . ($patroli->lokasiPatroli->nama_lokasi ?? 'Tidak diketahui') . "\n"
+    //         . "Keterangan : " . ($patroli->keterangan ?? '-') . "\n"
+    //         . "Tanggal : " . \Carbon\Carbon::parse($patroli->tanggal_patroli)->format('d-m-Y') . "\n"
+    //         . "Waktu : " . \Carbon\Carbon::parse($patroli->waktu_patroli)->format('H:i');
+
+    //     //Payload dasar
+    //     $payload = [
+    //         'target' => $number,
+    //         'message' => $message,
+    //     ];
+
+    //     // Tambahkan URL foto jika tersedia
+    //     if ($patroli->foto) {
+    //         $payload['url'] = asset('storage/' . $patroli->foto);
+    //     }
+
+    //     //Kirim ke Fonnte
+    //     $token = trim(config('services.fonnte.token'));
+    //     if (!$token)
+    //         return;
+
+    //     $curl = curl_init();
+
+    //     curl_setopt_array($curl, [
+    //         CURLOPT_URL => 'https://api.fonnte.com/send',
+    //         CURLOPT_RETURNTRANSFER => true,
+    //         CURLOPT_POST => true,
+    //         CURLOPT_POSTFIELDS => http_build_query($payload),
+    //         CURLOPT_HTTPHEADER => [
+    //             'Authorization: ' . $token,
+    //         ],
+    //     ]);
+
+    //     curl_exec($curl);
+    //     curl_close($curl);
     // }
-
-    private function kirimNotifikasiDarurat(Patroli $patroli)
-    {
-        $admin = User::where('role', 'admin')->first();
-
-        if (!$admin || !$admin->no_telepon) {
-            return;
-        }
-
-        //Mengubah nomor telepon
-        $number = preg_replace('/[^0-9]/', '', $admin->no_telepon);
-        $number = preg_replace('/^08/', '628', $number);
-
-        // Pesan teks
-        $message = "*LAPORAN DARURAT!*\n\n"
-            . "Petugas : " . ($patroli->user->nama ?? 'Petugas') . "\n"
-            . "Lokasi : " . ($patroli->lokasiPatroli->nama_lokasi ?? 'Tidak diketahui') . "\n"
-            . "Keterangan : " . ($patroli->keterangan ?? '-') . "\n"
-            . "Tanggal : " . \Carbon\Carbon::parse($patroli->tanggal_patroli)->format('d-m-Y') . "\n"
-            . "Waktu : " . \Carbon\Carbon::parse($patroli->waktu_patroli)->format('H:i');
-
-        //Payload dasar
-        $payload = [
-            'target' => $number,
-            'message' => $message,
-        ];
-
-        // Tambahkan URL foto jika tersedia
-        if ($patroli->foto) {
-            $payload['url'] = asset('storage/' . $patroli->foto);
-        }
-
-        //Kirim ke Fonnte
-        $token = trim(config('services.fonnte.token'));
-        if (!$token)
-            return;
-
-        $curl = curl_init();
-
-        curl_setopt_array($curl, [
-            CURLOPT_URL => 'https://api.fonnte.com/send',
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => http_build_query($payload),
-            CURLOPT_HTTPHEADER => [
-                'Authorization: ' . $token,
-            ],
-        ]);
-
-        curl_exec($curl);
-        curl_close($curl);
-    }
 }

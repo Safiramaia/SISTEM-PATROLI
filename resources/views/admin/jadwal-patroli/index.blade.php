@@ -70,6 +70,7 @@
                                         <option value="">-- Pilih Shift --</option>
                                         <option value="pagi">Pagi</option>
                                         <option value="sore">Sore</option>
+                                        <option value="malam">Malam</option>
                                     </select>
                                 </div>
                                 <div class="flex justify-end gap-3 pt-4">
@@ -212,6 +213,9 @@
                                                             </option>
                                                             <option value="sore"
                                                                 {{ $jadwal->shift == 'sore' ? 'selected' : '' }}>Sore
+                                                            </option>
+                                                            <option value="malam"
+                                                                {{ $jadwal->shift == 'malam' ? 'selected' : '' }}>Malam
                                                             </option>
                                                         </select>
                                                     </div>

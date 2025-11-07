@@ -37,6 +37,12 @@ class CabangSeeder extends Seeder
                 'created_at'    => now(),
                 'updated_at'    => now(),
             ],
+            [
+                'nama_cabang'   => 'Bandung',
+                'alamat_cabang' => 'Jl. Kemerdekaan No.82, Bandung',
+                'created_at'    => now(),
+                'updated_at'    => now(),
+            ],
         ]);
     }
 }

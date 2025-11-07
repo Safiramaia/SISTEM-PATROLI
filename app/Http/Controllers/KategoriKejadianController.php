@@ -24,8 +24,11 @@ class KategoriKejadianController extends Controller
     {
         $validated = $request->validate([
             'nama_kategori' => 'required|string|max:50|unique:kategori_kejadian,nama_kategori',
-            'kirim_notifikasi' => 'required|boolean',
+            'kirim_notifikasi' => 'nullable|boolean',
         ]);
+
+        // Isi default false kalau tidak dikirim dari form
+        $validated['kirim_notifikasi'] = $request->has('kirim_notifikasi') ? $request->boolean('kirim_notifikasi') : false;
 
         KategoriKejadian::create($validated);
 
@@ -36,14 +39,16 @@ class KategoriKejadianController extends Controller
     {
         $validated = $request->validate([
             'nama_kategori' => 'required|string|max:50|unique:kategori_kejadian,nama_kategori,' . $kategoriKejadian->id,
-            'kirim_notifikasi' => 'required|boolean',
+            'kirim_notifikasi' => 'nullable|boolean',
         ]);
+
+        $validated['kirim_notifikasi'] = $request->has('kirim_notifikasi') ? $request->boolean('kirim_notifikasi') : false;
 
         $kategoriKejadian->update($validated);
 
         return back()->with('success', 'Kategori kejadian berhasil diperbarui.');
     }
-
+    
     public function destroy(KategoriKejadian $kategoriKejadian)
     {
         $kategoriKejadian->delete();

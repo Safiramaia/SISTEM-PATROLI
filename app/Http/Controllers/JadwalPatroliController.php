@@ -16,29 +16,44 @@ class JadwalPatroliController extends Controller
     {
         $monthParam = $request->input('month');
         $currentMonth = $monthParam ? Carbon::parse($monthParam . '-01') : Carbon::now();
+        $cabangId = Auth::user()->cabang_id;
 
         // Ambil jadwal patroli bulan ini sesuai cabang admin login
         $jadwalPatroliRaw = JadwalPatroli::with('user')
             ->whereYear('tanggal', $currentMonth->year)
             ->whereMonth('tanggal', $currentMonth->month)
-            ->whereHas('user', function ($q) {
-                $q->where('cabang_id', Auth::user()->cabang_id);
+            ->whereHas('user', function ($q) use ($cabangId) {
+                $q->where('cabang_id', $cabangId);
             })
             ->get();
+
+        // Jika belum ada jadwal sama sekali untuk cabang ini & bulan ini → auto generate otomatis
+        if ($jadwalPatroliRaw->isEmpty()) {
+            $this->generateJadwalOtomatis($currentMonth, false, null, $cabangId);
+
+            // Ambil ulang data setelah generate
+            $jadwalPatroliRaw = JadwalPatroli::with('user')
+                ->whereYear('tanggal', $currentMonth->year)
+                ->whereMonth('tanggal', $currentMonth->month)
+                ->whereHas('user', function ($q) use ($cabangId) {
+                    $q->where('cabang_id', $cabangId);
+                })
+                ->get();
+        }
 
         $jadwalPatroli = $jadwalPatroliRaw->groupBy(fn($item) => Carbon::parse($item->tanggal)->format('Y-m-d'));
 
         // Ambil semua petugas sesuai cabang
         $users = User::where('role', 'petugas_security')
-            ->where('cabang_id', Auth::user()->cabang_id)
+            ->where('cabang_id', $cabangId)
             ->get();
 
         // Hitung jumlah patroli per user
         $jumlahPatroliPerUser = JadwalPatroli::selectRaw('user_id, count(*) as total')
             ->whereYear('tanggal', $currentMonth->year)
             ->whereMonth('tanggal', $currentMonth->month)
-            ->whereHas('user', function ($q) {
-                $q->where('cabang_id', Auth::user()->cabang_id);
+            ->whereHas('user', function ($q) use ($cabangId) {
+                $q->where('cabang_id', $cabangId);
             })
             ->groupBy('user_id')
             ->with('user')
@@ -46,8 +61,8 @@ class JadwalPatroliController extends Controller
 
         // Histori pergantian per cabang
         $historiPergantian = PergantianPetugas::with(['jadwal', 'petugasLama', 'petugasBaru'])
-            ->whereHas('jadwal.user', function ($q) {
-                $q->where('cabang_id', Auth::user()->cabang_id);
+            ->whereHas('jadwal.user', function ($q) use ($cabangId) {
+                $q->where('cabang_id', $cabangId);
             })
             ->whereHas('jadwal', function ($q) use ($currentMonth) {
                 $q->whereYear('tanggal', $currentMonth->year)
@@ -200,7 +215,7 @@ class JadwalPatroliController extends Controller
         $request->validate([
             'user_id' => 'required|exists:users,id',
             'tanggal' => 'required|date',
-            'shift' => 'required|in:pagi,sore',
+            'shift' => 'required|in:pagi,sore,malam',
         ]);
 
         $tanggal = Carbon::parse($request->tanggal);
@@ -237,7 +252,7 @@ class JadwalPatroliController extends Controller
     {
         $request->validate([
             'user_id' => 'required|exists:users,id',
-            'shift' => 'required|in:pagi,sore',
+            'shift' => 'required|in:pagi,sore,malam',
             'alasan_pergantian' => 'nullable|string|max:255',
         ]);
 

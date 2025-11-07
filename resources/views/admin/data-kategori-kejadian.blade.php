@@ -55,7 +55,7 @@
                             placeholder="Nama Kategori Kejadian"
                             class="mt-1 w-full border border-gray-300 rounded-lg shadow-sm text-sm px-3 py-2 focus:ring focus:ring-blue-300">
                     </div>
-                    <div>
+                    {{-- <div>
                         <label for="kirim_notifikasi" class="block mb-1 text-sm font-medium text-left text-gray-700">
                             Kirim Notifikasi?
                         </label>
@@ -64,7 +64,7 @@
                             <option value="1">Ya</option>
                             <option value="0">Tidak</option>
                         </select>
-                    </div>
+                    </div> --}}
                     <div class="flex justify-end gap-3 pt-4">
                         <button type="button" data-modal-hide="tambahModal"
                             class="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white text-sm rounded-lg font-semibold">
@@ -86,7 +86,7 @@
                     <tr class="text-center">
                         <th class="px-4 py-3">No</th>
                         <th class="px-4 py-3">Nama Kategori</th>
-                        <th class="px-4 py-3">Notifikasi</th>
+                        {{-- <th class="px-4 py-3">Notifikasi</th> --}}
                         <th class="px-4 py-3">Aksi</th>
                     </tr>
                 </thead>
@@ -96,13 +96,13 @@
                             <td class="px-4 py-2">
                                 {{ $loop->iteration + ($kategori->currentPage() - 1) * $kategori->perPage() }}</td>
                             <td class="px-4 py-2 text-left">{{ $data->nama_kategori }}</td>
-                            <td class="px-4 py-2">
+                            {{-- <td class="px-4 py-2">
                                 <span
                                     class="inline-block px-2 py-1 text-xs rounded-full 
                                     {{ $data->kirim_notifikasi ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600' }}">
                                     {{ $data->kirim_notifikasi ? 'Ya' : 'Tidak' }}
                                 </span>
-                            </td>
+                            </td> --}}
                             <td class="px-4 py-2">
                                 <div class="flex justify-center gap-2">
                                     {{-- Edit --}}
@@ -140,7 +140,7 @@
                                                         required
                                                         class="mt-1 w-full border border-gray-300 rounded-lg shadow-sm text-sm px-3 py-2 focus:ring focus:ring-blue-300">
                                                 </div>
-                                                <div>
+                                                {{-- <div>
                                                     <label for="kirim_notifikasi_{{ $data->id }}"
                                                         class="block mb-1 text-left text-sm font-medium text-gray-700">
                                                         Kirim Notifikasi?
@@ -154,7 +154,7 @@
                                                             {{ !$data->kirim_notifikasi ? 'selected' : '' }}>Tidak
                                                         </option>
                                                     </select>
-                                                </div>
+                                                </div> --}}
                                                 <div class="flex justify-end gap-3 pt-4">
                                                     <button type="button"
                                                         data-modal-hide="editModal{{ $data->id }}"
